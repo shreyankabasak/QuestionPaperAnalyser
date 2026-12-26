@@ -5,7 +5,7 @@ import sys
 from pdf_reader import read_pdf
 
 # Matches the start of a question: Q1. or Q.1 or Q 1) or 1.
-START = re.compile(r"^\s*(?:Q\s*\.?\s*(\d+)\s*[.):]?|(\d+)\s*[.)])\s+(.*)$", re.IGNORECASE)
+START = re.compile(r"^\s*(?:Q\s*\.?\s*(\d+)\s*(\([a-z]\))?\s*[.):]?|(\d+)\s*[.)])\s+(.*)$", re.IGNORECASE)
 # Matches marks written at the end of a line, such as [5] or (5 marks)
 MARKS = re.compile(r"[\[(]\s*(\d+)\s*(?:marks?)?\s*[\])]\s*$", re.IGNORECASE)
 
@@ -16,8 +16,8 @@ def extract_questions(text):
     for line in text.splitlines():
         match = START.match(line)
         if match:
-            number = match.group(1) or match.group(2)
-            questions.append({"number": number, "text": match.group(3).strip()})
+            number = (match.group(1) or match.group(3)) + (match.group(2) or "")
+            questions.append({"number": number, "text": match.group(4).strip()})
         elif questions and line.strip():
             questions[-1]["text"] += " " + line.strip()
 
@@ -34,3 +34,4 @@ if __name__ == "__main__":
     print("Questions found:", len(questions))
     for q in questions:
         print(q["number"], "|", q["text"], "| marks:", q["marks"])
+
